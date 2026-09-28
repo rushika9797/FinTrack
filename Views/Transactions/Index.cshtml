@@ -1,0 +1,74 @@
+@model IEnumerable<FinTrack.Models.Transaction>
+@{
+    ViewData["Title"] = "Transactions";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="fw-bold">Transaction Log</h2>
+    <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Log Transaction</a>
+</div>
+
+<!-- Search & Filter Card -->
+<div class="card shadow-sm border-0 p-3 mb-4 bg-light">
+    <form method="get" class="row g-2">
+        <div class="col-md-3">
+            <input type="text" name="searchString" class="form-control" placeholder="Search keyword..." value="@Context.Request.Query["searchString"]" />
+        </div>
+        <div class="col-md-3">
+            <select name="categoryId" class="form-select" asp-items="@(ViewData["Categories"] as SelectList)">
+                <option value="">All Categories</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <input type="date" name="startDate" class="form-control" value="@Context.Request.Query["startDate"]" placeholder="Start Date" />
+        </div>
+        <div class="col-md-2">
+            <input type="date" name="endDate" class="form-control" value="@Context.Request.Query["endDate"]" placeholder="End Date" />
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-secondary w-100"><i class="bi bi-funnel me-1"></i>Filter</button>
+        </div>
+    </form>
+</div>
+
+<!-- Transactions Table -->
+<div class="table-responsive shadow-sm rounded">
+    <table class="table table-hover align-middle mb-0 bg-white">
+        <thead class="table-dark">
+            <tr>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Amount</th>
+                <th class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td class="fw-semibold">@item.Title</td>
+                    <td>
+                        <span class="badge bg-secondary">
+                            <i class="bi @item.Category?.IconClass me-1"></i>@item.Category?.Name
+                        </span>
+                    </td>
+                    <td>@item.Date.ToString("MMM dd, yyyy")</td>
+                    <td>
+                        <span class="badge @(item.IsIncome ? "bg-success" : "bg-danger")">
+                            @(item.IsIncome ? "Income" : "Expense")
+                        </span>
+                    </td>
+                    <td class="@(item.IsIncome ? "text-success fw-bold" : "text-danger fw-bold")">
+                        @(item.IsIncome ? "+" : "-")@item.Amount.ToString("N2")
+                    </td>
+                    <td class="text-end">
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

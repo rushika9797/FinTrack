@@ -1,0 +1,38 @@
+@model FinTrack.Models.Subscription
+@{
+    ViewData["Title"] = "Add Subscription";
+}
+
+<div class="row justify-content-center py-3">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0 p-4">
+            <h3 class="fw-bold mb-3">Add Subscription</h3>
+            <form asp-action="Create">
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label fw-semibold"></label>
+                    <input asp-for="Name" class="form-control" placeholder="e.g. Netflix, Spotify, Gym" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Cost" class="form-label fw-semibold"></label>
+                    <input asp-for="Cost" class="form-control" type="number" step="0.01" />
+                    <span asp-validation-for="Cost" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Frequency" class="form-label fw-semibold"></label>
+                    <select asp-for="Frequency" class="form-select" asp-items="Html.GetEnumSelectList<FinTrack.Models.BillingFrequency>()"></select>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="NextBillingDate" class="form-label fw-semibold"></label>
+                    <input asp-for="NextBillingDate" class="form-control" type="date" />
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Category" class="form-label fw-semibold"></label>
+                    <input asp-for="Category" class="form-control" placeholder="Entertainment, Fitness, Work" />
+                </div>
+                <button type="submit" class="btn btn-success"><i class="bi bi-check-lg me-1"></i>Save Subscription</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>

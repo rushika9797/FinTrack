@@ -1,0 +1,251 @@
+@* @model FinTrack.Models.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var budgetPercent = Model.MonthlyBudgetLimit > 0 
+        ? Math.Min((int)((Model.TotalExpenses / Model.MonthlyBudgetLimit) * 100), 100) 
+        : 0;
+    var progressClass = budgetPercent >= 90 ? "bg-danger" : budgetPercent >= 75 ? "bg-warning" : "bg-success";
+}
+
+<div class="container py-2">
+    <h2 class="mb-4 fw-bold">Financial Dashboard</h2>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 bg-success text-white shadow-sm p-3">
+                <div class="small opacity-75">Total Income (@Model.Currency)</div>
+                <div class="fs-3 fw-bold">@Model.TotalIncome.ToString("N2")</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 bg-danger text-white shadow-sm p-3">
+                <div class="small opacity-75">Total Expenses (@Model.Currency)</div>
+                <div class="fs-3 fw-bold">@Model.TotalExpenses.ToString("N2")</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 bg-primary text-white shadow-sm p-3">
+                <div class="small opacity-75">Net Savings (@Model.Currency)</div>
+                <div class="fs-3 fw-bold">@Model.NetSavings.ToString("N2")</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 bg-warning text-dark shadow-sm p-3">
+                <div class="small opacity-75">Est. Monthly Subs</div>
+                <div class="fs-3 fw-bold">@Model.TotalSubscriptionMonthlyCost.ToString("N2")</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Budget Status Bar -->
+    @if (Model.MonthlyBudgetLimit > 0)
+    {
+        <div class="card shadow-sm border-0 p-3 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="fw-bold mb-0"><i class="bi bi-piggy-bank text-primary me-2"></i>Monthly Budget Progress</h6>
+                <span class="small fw-semibold">@Model.TotalExpenses.ToString("N2") / @Model.MonthlyBudgetLimit.ToString("N2") @Model.Currency (@budgetPercent%)</span>
+            </div>
+            <div class="progress" style="height: 18px;">
+                <div class="progress-bar @progressClass" role="progressbar" style="width: @budgetPercent%;" aria-valuenow="@budgetPercent" aria-valuemin="0" aria-valuemax="100">
+                    @budgetPercent%
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Analytics & Renewal Alerts -->
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 p-3 h-100">
+                <h5 class="card-title mb-3 fw-semibold"><i class="bi bi-pie-chart text-primary me-2"></i>Expense Category Breakdown</h5>
+                @if (!Model.CategoryBreakdown.Any())
+                {
+                    <p class="text-muted text-center my-auto">No expense data logged for this month.</p>
+                }
+                else
+                {
+                    <canvas id="categoryChart" style="max-height: 280px;"></canvas>
+                }
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 p-3 h-100">
+                <h5 class="card-title mb-3 fw-semibold"><i class="bi bi-bell text-warning me-2"></i>Upcoming Renewals (Next 7 Days)</h5>
+                @if (!Model.UpcomingRenewals.Any())
+                {
+                    <p class="text-muted">No subscriptions renewing within the next 7 days.</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var sub in Model.UpcomingRenewals)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <div>
+                                    <strong class="text-dark">@sub.Name</strong>
+                                    <div class="small text-muted">Renews on @sub.NextBillingDate.ToString("MMM dd, yyyy")</div>
+                                </div>
+                                <span class="badge bg-danger rounded-pill fs-6">@sub.Cost.ToString("N2") @Model.Currency</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const categoryData = @Json.Serialize(Model.CategoryBreakdown);
+    const labels = Object.keys(categoryData);
+    const values = Object.values(categoryData);
+
+    if (labels.length > 0) {
+        const ctx = document.getElementById('categoryChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: values,
+                    backgroundColor: ['#0d6efd', '#dc3545', '#ffc107', '#198754', '#0dcaf0', '#6c757d', '#6f42c1']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { position: 'bottom' } }
+            }
+        });
+    }
+</script> *@
+
+@model FinTrack.Models.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    
+    // Combine transaction expenses and recurring monthly subscriptions
+    var combinedExpenses = Model.TotalExpenses + Model.TotalSubscriptionMonthlyCost;
+    
+    var budgetPercent = Model.MonthlyBudgetLimit > 0 
+        ? Math.Min((int)((combinedExpenses / Model.MonthlyBudgetLimit) * 100), 100) 
+        : 0;
+    var progressClass = budgetPercent >= 90 ? "bg-danger" : budgetPercent >= 75 ? "bg-warning" : "bg-success";
+}
+
+<div class="container py-2">
+    <h2 class="mb-4 fw-bold">Financial Dashboard</h2>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 bg-success text-white shadow-sm p-3">
+                <div class="small opacity-75">Total Income (@Model.Currency)</div>
+                <div class="fs-3 fw-bold">@Model.TotalIncome.ToString("N2")</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 bg-danger text-white shadow-sm p-3">
+                <div class="small opacity-75">Total Expenses (@Model.Currency)</div>
+                <div class="fs-3 fw-bold">@combinedExpenses.ToString("N2")</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 bg-primary text-white shadow-sm p-3">
+                <div class="small opacity-75">Net Savings (@Model.Currency)</div>
+                <div class="fs-3 fw-bold">@((Model.TotalIncome - combinedExpenses).ToString("N2"))</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 bg-warning text-dark shadow-sm p-3">
+                <div class="small opacity-75">Est. Monthly Subs</div>
+                <div class="fs-3 fw-bold">@Model.TotalSubscriptionMonthlyCost.ToString("N2")</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Budget Status Bar -->
+    @if (Model.MonthlyBudgetLimit > 0)
+    {
+        <div class="card shadow-sm border-0 p-3 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="fw-bold mb-0"><i class="bi bi-piggy-bank text-primary me-2"></i>Monthly Budget Progress</h6>
+                <span class="small fw-semibold">@combinedExpenses.ToString("N2") / @Model.MonthlyBudgetLimit.ToString("N2") @Model.Currency (@budgetPercent%)</span>
+            </div>
+            <div class="progress" style="height: 18px;">
+                <div class="progress-bar @progressClass" role="progressbar" style="width: @budgetPercent%;" aria-valuenow="@budgetPercent" aria-valuemin="0" aria-valuemax="100">
+                    @budgetPercent%
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Analytics & Renewal Alerts -->
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 p-3 h-100">
+                <h5 class="card-title mb-3 fw-semibold"><i class="bi bi-pie-chart text-primary me-2"></i>Expense Category Breakdown</h5>
+                @if (!Model.CategoryBreakdown.Any())
+                {
+                    <p class="text-muted text-center my-auto">No expense data logged for this month.</p>
+                }
+                else
+                {
+                    <canvas id="categoryChart" style="max-height: 280px;"></canvas>
+                }
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 p-3 h-100">
+                <h5 class="card-title mb-3 fw-semibold"><i class="bi bi-bell text-warning me-2"></i>Upcoming Renewals (Next 7 Days)</h5>
+                @if (!Model.UpcomingRenewals.Any())
+                {
+                    <p class="text-muted">No subscriptions renewing within the next 7 days.</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var sub in Model.UpcomingRenewals)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <div>
+                                    <strong class="text-dark">@sub.Name</strong>
+                                    <div class="small text-muted">Renews on @sub.NextBillingDate.ToString("MMM dd, yyyy")</div>
+                                </div>
+                                <span class="badge bg-danger rounded-pill fs-6">@sub.Cost.ToString("N2") @Model.Currency</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const categoryData = @Json.Serialize(Model.CategoryBreakdown);
+    const labels = Object.keys(categoryData);
+    const values = Object.values(categoryData);
+
+    if (labels.length > 0) {
+        const ctx = document.getElementById('categoryChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: values,
+                    backgroundColor: ['#0d6efd', '#dc3545', '#ffc107', '#198754', '#0dcaf0', '#6c757d', '#6f42c1']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { position: 'bottom' } }
+            }
+        });
+    }
+</script>

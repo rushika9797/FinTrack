@@ -1,0 +1,52 @@
+@page
+@using FinTrack.Areas.Identity.Pages.Account
+@model RegisterModel
+@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="row justify-content-center align-items-center py-5">
+    <div class="col-md-5 col-lg-4">
+        <div class="card border-0 shadow-lg rounded-4 p-4">
+            <div class="text-center mb-4">
+                <div class="display-6 text-success fw-bold mb-1">
+                    <i class="bi bi-wallet2 me-2"></i>FinTrack
+                </div>
+                <p class="text-muted small">Create an account to track your finances</p>
+            </div>
+
+            <form id="registerForm" method="post" action="/Identity/Account/Register">
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="All" class="text-danger small mb-3" role="alert"></div>
+
+                <div class="form-floating mb-3">
+                    <input asp-for="Input.Email" class="form-control rounded-3" autocomplete="username" placeholder="name@example.com" required />
+                    <label asp-for="Input.Email" class="text-secondary">Email address</label>
+                    <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <input asp-for="Input.Password" class="form-control rounded-3" autocomplete="new-password" placeholder="password" required />
+                    <label asp-for="Input.Password" class="text-secondary">Password</label>
+                    <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <input asp-for="Input.ConfirmPassword" class="form-control rounded-3" autocomplete="new-password" placeholder="password" required />
+                    <label asp-for="Input.ConfirmPassword" class="text-secondary">Confirm Password</label>
+                    <span asp-validation-for="Input.ConfirmPassword" class="text-danger small"></span>
+                </div>
+
+                <button id="registerSubmit" type="submit" class="w-100 btn btn-success btn-lg rounded-3 fw-semibold shadow-sm mb-3">
+                    Create Account
+                </button>
+
+                <div class="text-center pt-2 border-top">
+                    <span class="text-muted small">Already have an account?</span>
+                    <a href="/Identity/Account/Login" class="text-success fw-semibold text-decoration-none small ms-1">Log in</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
